@@ -1,0 +1,23 @@
+{
+  "pages": {
+    "en": {
+      "Alle Anmeldungen sind geprüft — {0} öffnet ein Fenster.": "All registrations have been reviewed — {0} will open a window.",
+      "Alles geprüft — alle Tage sind vergeben": "All reviewed — all days are taken",
+      "Alles geprüft — noch {0} Tage frei": "All reviewed — {0} days still free",
+      "Fenster eintragen": "Add window",
+      "Freie Tage": "Free days",
+      "Freigeben": "Approve",
+      "Freigegebene Fenster": "Approved windows",
+      "Noch keine Anmeldung — teile den Link zur Anmeldeseite mit den Gastgebern.": "No registrations yet — share the registration page link with the hosts.",
+      "Offen": "Open",
+      "Prüfen und freigeben": "Review and approve",
+      "Stimmen": "Votes",
+      "Stimmen je Fenster": "Votes per window",
+      "Zu prüfen": "To review",
+      "frei": "free",
+      "gesperrt": "blocked",
+      "{0} wartet auf die Prüfung im Pfarrbüro.": "{0} is awaiting review at the parish office."
+    }
+  },
+  "v": 1
+}

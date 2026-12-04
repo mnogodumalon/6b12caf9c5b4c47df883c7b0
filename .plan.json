@@ -1,0 +1,399 @@
+{
+  "version": 1,
+  "language": "de",
+  "understanding": {
+    "summary": "Die Anwendung verwaltet den lebendigen Adventskalender vom 1. bis 23. Dezember. Gastgeber tragen sich über eine öffentliche Seite für einen freien Tag ein und geben Name, Adresse, Telefon, E-Mail, Punsch, Barrierefreiheit und einen kurzen Satz zur Erwartung an. Das Pfarrbüro prüft jede Anmeldung und gibt sie frei oder lehnt sie ab. Besucher sehen auf einer öffentlichen Seite nur freigegebene Fenster als Kalender und auf einer Karte, ohne Telefon und E-Mail. Nach Weihnachten stimmen Besucher einmal für das schönste Fenster ab.",
+    "outside_users": [
+      {
+        "who": "Gastgeber",
+        "does": "tragen sich für einen freien Tag ein und beschreiben ihr Fenster"
+      },
+      {
+        "who": "Besucher",
+        "does": "sehen die freigegebenen Fenster als Kalender und Karte und stimmen für das schönste Fenster ab"
+      }
+    ],
+    "roles": [
+      "Pfarrbüro",
+      "Gastgeber",
+      "Besucher"
+    ],
+    "main_tasks": [
+      "Anmeldungen prüfen und freigeben oder ablehnen",
+      "Gastgeber tragen sich für einen freien Tag ein",
+      "Besucher sehen freigegebene Fenster",
+      "Abstimmung über das schönste Fenster auswerten"
+    ],
+    "platform_roles": [
+      {
+        "persona": "Pfarrbüro",
+        "role": "datenverarbeitung",
+        "apps": [
+          "fenster_anmeldung",
+          "abstimmung_schoenstes_fenster"
+        ]
+      }
+    ],
+    "wish_kind": "plain",
+    "wish_signals": []
+  },
+  "flows": [
+    {
+      "slug": "anmeldung-pruefen-und-freigeben",
+      "label": {
+        "de": "Anmeldung prüfen und freigeben",
+        "en": "Review and approve registration"
+      },
+      "description": "Das Pfarrbüro nimmt eine offene Fenster-Anmeldung, prüft sie und gibt sie frei oder lehnt sie ab. Erst freigegebene Fenster erscheinen öffentlich.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "fenster_anmeldung",
+          "op": "update",
+          "when": "always",
+          "fields": {},
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `anmeldung-pruefen-und-freigeben` — Anmeldung prüfen und freigeben\nDas Pfarrbüro nimmt eine offene Fenster-Anmeldung, prüft sie und gibt sie frei oder lehnt sie ab. Erst freigegebene Fenster erscheinen öffentlich.\n\n## Your hook — import it, never rebuild what it owns\n`import { useAnmeldungPruefenUndFreigebenFlow } from '@/lib/journey/flows/AnmeldungPruefenUndFreigeben';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `fenster_anmeldung`: `{...flow.picks.fenster_anmeldung.select} {...flow.pick('fenster_anmeldung')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Eine offene Anmeldung aus der Liste der offenen Anmeldungen wählen\n2. Angaben zu Gastgeber, Adresse, Tag und Erwartung prüfen\n3. Entscheiden: freigeben oder ablehnen\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `fenster_anmeldung`:\n\n## Reads\n- `fenster_anmeldung` columns gastgeber_vorname, gastgeber_nachname, tag, strasse, hausnummer, plz, ort, telefon, email, punsch, barrierefrei, erwartung, status\n\n## Success page\n- the review ends with ONE button per way to finish — spread `variants={flow.actions}` onto <SummaryStep>, never write your own confirm buttons: „Freigeben“ sets status=freigegeben; „Ablehnen“ sets status=abgelehnt\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Entscheidung zurücknehmen“ sets status=offen\n- shows: `fenster_anmeldung.status`, `fenster_anmeldung.tag`\n\n## Never write these — another flow or a tool owns them\n- `fenster_anmeldung.status` (owner: tool `doppelten-tag-aussortieren`)\n- `abstimmung_schoenstes_fenster.waehler_nachname` (owner: tool `doppelte-stimme-loeschen`)\n- `abstimmung_schoenstes_fenster.waehler_vorname` (owner: tool `doppelte-stimme-loeschen`)\n"
+    }
+  ],
+  "public_pages": [
+    {
+      "slug": "fenster-anmelden",
+      "purpose": "Gastgeber tragen sich für einen Tag im Dezember ein und geben Name, Adresse, Telefon, E-Mail, Punsch, Barrierefreiheit und einen kurzen Satz zur Erwartung an. Die Seite zeigt ohne Personendaten, welche Tage schon vergeben sind. Vergebene Tage sind nicht mehr wählbar, jeder Tag nur einmal. Sonntage sind gesperrt und nicht wählbar. Neue Anmeldungen starten als offen und werden im Pfarrbüro geprüft.",
+      "designed": true,
+      "publish": true,
+      "lists": [
+        {
+          "entity": "fenster_anmeldung",
+          "columns": [
+            "tag"
+          ],
+          "filter": {
+            "mode": "any",
+            "conditions": [
+              {
+                "field": "status",
+                "op": "eq",
+                "value": "offen"
+              },
+              {
+                "field": "status",
+                "op": "eq",
+                "value": "freigegeben"
+              }
+            ]
+          },
+          "max_records": null
+        }
+      ],
+      "creates": [
+        {
+          "entity": "fenster_anmeldung",
+          "fields": {
+            "gastgeber_vorname": "user",
+            "gastgeber_nachname": "user",
+            "telefon": "user",
+            "email": "user",
+            "tag": "user",
+            "strasse": "user",
+            "hausnummer": "user",
+            "plz": "user",
+            "ort": "user",
+            "standort": "user",
+            "punsch": "user",
+            "barrierefrei": "user",
+            "erwartung": "user"
+          },
+          "fixed": {
+            "status": "offen"
+          },
+          "multiple": false,
+          "show_when": [],
+          "previews": [],
+          "derived": []
+        }
+      ],
+      "visitor_fields": [],
+      "page_sets": [],
+      "record_key": {},
+      "editable": {},
+      "edit_own": false,
+      "link_param": null,
+      "door_per_record": null,
+      "vote": null,
+      "entry": {
+        "entity": "fenster_anmeldung",
+        "fields": [
+          {
+            "key": "gastgeber_vorname",
+            "required": true
+          },
+          {
+            "key": "gastgeber_nachname",
+            "required": true
+          },
+          {
+            "key": "telefon",
+            "required": true
+          },
+          {
+            "key": "email",
+            "required": true
+          },
+          {
+            "key": "tag",
+            "required": true
+          },
+          {
+            "key": "strasse",
+            "required": true
+          },
+          {
+            "key": "hausnummer",
+            "required": true
+          },
+          {
+            "key": "plz",
+            "required": true
+          },
+          {
+            "key": "ort",
+            "required": true
+          },
+          {
+            "key": "standort",
+            "required": false
+          },
+          {
+            "key": "punsch",
+            "required": false
+          },
+          {
+            "key": "barrierefrei",
+            "required": false
+          },
+          {
+            "key": "erwartung",
+            "required": true
+          }
+        ],
+        "linkRef": null,
+        "shownRef": null,
+        "subject": null,
+        "keyField": null,
+        "deviceFields": [],
+        "entries": {
+          "columns": [
+            "tag"
+          ],
+          "by": "none",
+          "ref": null
+        },
+        "reads": {},
+        "unheld": [],
+        "systemFields": [],
+        "multiRef": null,
+        "parent": null,
+        "children": null,
+        "previews": [],
+        "overview": null,
+        "customBlocks": [
+          {
+            "id": "tageskalender",
+            "kind": "input",
+            "binds": "fenster_anmeldung.tag",
+            "fields": [],
+            "uses": [
+              "fenster_anmeldung"
+            ],
+            "place": "after"
+          }
+        ],
+        "choices": []
+      },
+      "brief": "# Public page `fenster-anmelden`\nGastgeber tragen sich für einen Tag im Dezember ein und geben Name, Adresse, Telefon, E-Mail, Punsch, Barrierefreiheit und einen kurzen Satz zur Erwartung an. Die Seite zeigt ohne Personendaten, welche Tage schon vergeben sind. Vergebene Tage sind nicht mehr wählbar, jeder Tag nur einmal. Sonntage sind gesperrt und nicht wählbar. Neue Anmeldungen starten als offen und werden im Pfarrbüro geprüft.\n\n## Your hook — import it, never rebuild what it owns\n`import { useFensterAnmeldenPage } from '@/lib/journey/pages/FensterAnmelden';` — loading through the page's door, the forms, the choices, the links between the records of one send, the key and the device code, computed values, the draft, the send and the sent state are GENERATED from this plan. Write ONLY the surface from the blocks (`PublicShell`, one card or `IntentWizardShell` + `WizardStep` + `StepNav`, `Bound`, `ChoiceGroup`, `ChoiceChecks`, `ListEntries`, `SummaryStep`, `SuccessStep`) and the words. Write NO surface fragment: the declaration comes from the plan.\n- `const page = useFensterAnmeldenPage({ check });` — `page.state`: loading · unavailable · missing-link · open · sent\n- `fenster_anmeldung` — `page.forms.fenster_anmeldung`: `<Bound form={…} name=\"…\" />` for `gastgeber_vorname`, `gastgeber_nachname`, `telefon`, `email`, `tag`, `strasse`, `hausnummer`, `plz`, `ort`, `standort`, `punsch`, `barrierefrei`, `erwartung`\n- shows `fenster_anmeldung` (`page.lists.fenster_anmeldung.records`, columns `tag`) — read values with `fieldText(r, key)` from '@/lib/journey'\n- send: `await page.send()` (false = a field is missing, its error stands at the field); after it `page.state === 'sent'`, `page.sent.sent` holds the answers as sent, `page.another()` starts again\n- THE PAGE'S OWN CHECKS — pass `check` (fresh reads before every send; return the sentence that refuses, or null): unique `tag-nur-einmal` „Dieser Tag ist schon vergeben. Bitte wählen Sie einen anderen Tag.“\n- Never call useStepForm, useJourneySubmit, useLiveList, useRecordSearch, createPublicPort, usePublicPage, never import '@/lib/publicClient', never fetch — check-public refuses them next to the hook.\n"
+    },
+    {
+      "slug": "adventskalender",
+      "purpose": "Besucher sehen alle freigegebenen Fenster als Kalender und auf einer Karte mit Tag, Adresse, Uhrzeit 18 Uhr, Punsch und barrierefrei. Telefon und E-Mail werden nicht gezeigt. Nicht freigegebene Fenster erscheinen nicht. Nach Weihnachten wählt jeder Besucher mit Vorname, Nachname und E-Mail einmal sein schönstes Fenster aus den freigegebenen Fenstern.",
+      "designed": true,
+      "publish": true,
+      "lists": [
+        {
+          "entity": "fenster_anmeldung",
+          "columns": [
+            "tag",
+            "strasse",
+            "hausnummer",
+            "plz",
+            "ort",
+            "standort",
+            "punsch",
+            "barrierefrei",
+            "erwartung"
+          ],
+          "filter": {
+            "mode": "all",
+            "conditions": [
+              {
+                "field": "status",
+                "op": "eq",
+                "value": "freigegeben"
+              }
+            ]
+          },
+          "max_records": null
+        }
+      ],
+      "creates": [
+        {
+          "entity": "abstimmung_schoenstes_fenster",
+          "fields": {
+            "fenster": "picked",
+            "waehler_vorname": "user",
+            "waehler_nachname": "user",
+            "waehler_email": "user"
+          },
+          "fixed": {},
+          "multiple": false,
+          "show_when": [],
+          "previews": [],
+          "derived": []
+        }
+      ],
+      "visitor_fields": [],
+      "page_sets": [],
+      "record_key": {},
+      "editable": {},
+      "edit_own": false,
+      "link_param": null,
+      "door_per_record": null,
+      "vote": null,
+      "entry": {
+        "entity": "abstimmung_schoenstes_fenster",
+        "fields": [
+          {
+            "key": "waehler_vorname",
+            "required": true
+          },
+          {
+            "key": "waehler_nachname",
+            "required": true
+          },
+          {
+            "key": "waehler_email",
+            "required": true
+          }
+        ],
+        "linkRef": null,
+        "shownRef": "fenster",
+        "subject": {
+          "entity": "fenster_anmeldung",
+          "parentRef": null,
+          "mode": "all",
+          "conditions": [
+            {
+              "field": "status",
+              "value": "freigegeben"
+            }
+          ],
+          "maxRecords": null,
+          "title": "strasse",
+          "body": [
+            "tag",
+            "hausnummer",
+            "plz",
+            "ort",
+            "erwartung"
+          ],
+          "scopedByDoor": false
+        },
+        "keyField": null,
+        "deviceFields": [],
+        "entries": null,
+        "reads": {
+          "fenster_anmeldung": [
+            "status"
+          ]
+        },
+        "unheld": [],
+        "systemFields": [],
+        "multiRef": null,
+        "parent": null,
+        "children": null,
+        "previews": [],
+        "overview": null,
+        "customBlocks": [
+          {
+            "id": "fenster_kalender_karte",
+            "kind": "display",
+            "binds": "",
+            "fields": [],
+            "uses": [
+              "fenster_anmeldung"
+            ],
+            "place": "before"
+          }
+        ],
+        "choices": []
+      },
+      "brief": "# Public page `adventskalender`\nBesucher sehen alle freigegebenen Fenster als Kalender und auf einer Karte mit Tag, Adresse, Uhrzeit 18 Uhr, Punsch und barrierefrei. Telefon und E-Mail werden nicht gezeigt. Nicht freigegebene Fenster erscheinen nicht. Nach Weihnachten wählt jeder Besucher mit Vorname, Nachname und E-Mail einmal sein schönstes Fenster aus den freigegebenen Fenstern.\n\n## Your hook — import it, never rebuild what it owns\n`import { useAdventskalenderPage } from '@/lib/journey/pages/Adventskalender';` — loading through the page's door, the forms, the choices, the links between the records of one send, the key and the device code, computed values, the draft, the send and the sent state are GENERATED from this plan. Write ONLY the surface from the blocks (`PublicShell`, one card or `IntentWizardShell` + `WizardStep` + `StepNav`, `Bound`, `ChoiceGroup`, `ChoiceChecks`, `ListEntries`, `SummaryStep`, `SuccessStep`) and the words. Write NO surface fragment: the declaration comes from the plan.\n- `const page = useAdventskalenderPage({ check });` — `page.state`: loading · unavailable · missing-link · open · sent\n- `abstimmung_schoenstes_fenster` — `page.forms.abstimmung_schoenstes_fenster`: `<Bound form={…} name=\"…\" />` for `waehler_vorname`, `waehler_nachname`, `waehler_email`\n  - `fenster`: a choice of `fenster_anmeldung` — `<ChoiceGroup {...page.pick('abstimmung_schoenstes_fenster', 'fenster')!} />`\n- shows `fenster_anmeldung` (`page.lists.fenster_anmeldung.records`, columns `tag`, `strasse`, `hausnummer`, `plz`, `ort`, `standort`, `punsch`, `barrierefrei`, `erwartung`) — read values with `fieldText(r, key)` from '@/lib/journey'\n- send: `await page.send()` (false = a field is missing, its error stands at the field); after it `page.state === 'sent'`, `page.sent.sent` holds the answers as sent, `page.another()` starts again\n- THE PAGE'S OWN CHECKS — pass `check` (fresh reads before every send; return the sentence that refuses, or null): unique `eine-stimme-je-email` „Mit dieser E-Mail-Adresse wurde schon abgestimmt.“\n- Never call useStepForm, useJourneySubmit, useLiveList, useRecordSearch, createPublicPort, usePublicPage, never import '@/lib/publicClient', never fetch — check-public refuses them next to the hook.\n"
+    }
+  ],
+  "tools": [
+    {
+      "id": "doppelten-tag-aussortieren",
+      "purpose": "Läuft beim Anlegen einer Fenster-Anmeldung. Gibt es für denselben Tag schon eine frühere Anmeldung, die nicht abgelehnt ist, wird die spätere auf „abgelehnt“ gesetzt. Die frühere gewinnt, keine eingegebenen Werte werden geändert."
+    },
+    {
+      "id": "doppelte-stimme-loeschen",
+      "purpose": "Läuft beim Anlegen einer Stimme. Hat dieselbe E-Mail-Adresse schon früher abgestimmt, wird die spätere Stimme gelöscht, die frühere zählt. Jeder darf nur einmal abstimmen."
+    },
+    {
+      "id": "fenster-anmeldung-doppelt-verhindern",
+      "purpose": "Führt in fenster_anmeldung einen später angelegten Datensatz mit derselben „Tag im Dezember“ in den früheren zusammen (fehlende Werte übernehmen) und löscht dann den späteren — der frühere gilt"
+    }
+  ],
+  "covered_by_platform": [
+    {
+      "wish": "Anmeldungen im Pfarrbüro prüfen",
+      "feature": "list_page"
+    },
+    {
+      "wish": "Anmeldung freigeben oder ablehnen",
+      "feature": "record_form"
+    },
+    {
+      "wish": "Stimmen je Fenster auszählen",
+      "feature": "distribution_view"
+    }
+  ],
+  "ownership": {
+    "fenster_anmeldung": {
+      "status": "tool:doppelten-tag-aussortieren"
+    },
+    "abstimmung_schoenstes_fenster": {
+      "waehler_nachname": "tool:doppelte-stimme-loeschen",
+      "waehler_vorname": "tool:doppelte-stimme-loeschen"
+    }
+  },
+  "dashboard": {
+    "focus": [
+      "Offene Anmeldungen zur Prüfung",
+      "Belegte und freie Tage im Dezember",
+      "Stimmen je Fenster nach Weihnachten"
+    ],
+    "hints": [
+      "Sonntage sind gesperrt, dort wird kein Fenster vergeben",
+      "Nur freigegebene Fenster erscheinen öffentlich"
+    ],
+    "views": [],
+    "writes": [],
+    "wishes": []
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "slug": "fenster-anmelden",
+      "component": "designed/FensterAnmelden",
+      "title": "Fenster anmelden",
+      "endpoints": [
+        {
+          "entity": "fenster_anmeldung",
+          "op": "list",
+          "fields": [
+            "tag"
+          ],
+          "scope": "r.v_status == 'offen' or r.v_status == 'freigegeben'",
+          "scope_description": "Status der Anmeldung ist „Offen“ oder Status der Anmeldung ist „Freigegeben“"
+        },
+        {
+          "entity": "fenster_anmeldung",
+          "op": "create",
+          "fields": [
+            "gastgeber_vorname",
+            "gastgeber_nachname",
+            "telefon",
+            "email",
+            "tag",
+            "strasse",
+            "hausnummer",
+            "plz",
+            "ort",
+            "standort",
+            "punsch",
+            "barrierefrei",
+            "erwartung"
+          ],
+          "preset_fields": {
+            "status": "offen"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "adventskalender",
+      "component": "designed/Adventskalender",
+      "title": "Adventskalender",
+      "endpoints": [
+        {
+          "entity": "fenster_anmeldung",
+          "op": "list",
+          "fields": [
+            "tag",
+            "strasse",
+            "hausnummer",
+            "plz",
+            "ort",
+            "standort",
+            "punsch",
+            "barrierefrei",
+            "erwartung",
+            "status"
+          ],
+          "scope": "r.v_status == 'freigegeben'",
+          "scope_description": "Status der Anmeldung ist „Freigegeben“"
+        },
+        {
+          "entity": "abstimmung_schoenstes_fenster",
+          "op": "create",
+          "fields": [
+            "fenster",
+            "waehler_vorname",
+            "waehler_nachname",
+            "waehler_email"
+          ]
+        }
+      ]
+    }
+  ]
+}

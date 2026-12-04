@@ -1,0 +1,16 @@
+{
+  "entities": {
+    "Fenster-Anmeldung": {
+      "placeholders_set": 9,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Keine Formeln, da es reine Anmeldedaten ohne numerische Berechnung sind."
+    },
+    "Abstimmung Schönstes Fenster": {
+      "placeholders_set": 4,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Keine Formeln, da die Abstimmung nur aus Auswahl und Kontaktdaten besteht und keine numerischen Felder enthält."
+    }
+  }
+}
