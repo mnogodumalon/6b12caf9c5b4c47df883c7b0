@@ -20,6 +20,7 @@
 import type { ComponentType } from 'react';
 
 // <custom:intent-imports>
+import { IconCircleCheck } from '@tabler/icons-react';
 // </custom:intent-imports>
 
 export interface IntentLink {
@@ -42,6 +43,7 @@ export interface IntentLink {
 
 export const INTENTS: IntentLink[] = [
   // <custom:intents>
+  { path: '/intents/anmeldung-pruefen-und-freigeben', label: { de: 'Anmeldung prüfen und freigeben', en: 'Review and approve registration' }, icon: IconCircleCheck, description: 'Das Pfarrbüro nimmt eine offene Fenster-Anmeldung, prüft sie und gibt sie frei oder lehnt sie ab. Erst freigegebene Fenster erscheinen öffentlich.' },
   // </custom:intents>
 ];
 
@@ -52,7 +54,7 @@ export const INTENTS: IntentLink[] = [
  * purpose — a scaffold update resets it to false (self-healing if Phase 2
  * never ran).
  */
-export const INTENTS_PENDING = true;
+export const INTENTS_PENDING = false;
 
 /**
  * When the Phase-1 bundle was deployed (ISO, set by the service together with
